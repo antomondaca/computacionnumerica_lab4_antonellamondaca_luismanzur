@@ -25,7 +25,6 @@ def resolver():
     progresivo = evaluar_newton(nodos, tabla[0], 48)
     inversos = nodos[::-1]
     regresivo = evaluar_newton(inversos, diferencias_divididas(inversos, [datos[t] for t in inversos])[0], 48)
-    # 48 h está más cerca de 54 h: usamos el resultado regresivo.
     estimado = regresivo
     assert abs(progresivo - regresivo) < 1e-10
     extendidos = nodos + [57]
@@ -49,7 +48,7 @@ def main():
     plt.scatter(nodos, [lluvia()[t] for t in nodos], label="Nodos")
     plt.scatter([48, 48], [estimado, 82.4], marker="x", label="Estimado y respaldo")
     plt.legend()
-    guardar_grafico("p1_newton.png", "Reconstrucción de la lluvia acumulada", "Tiempo (h)", "Lluvia (mm)")
+    guardar_grafico("p1_newton.png", "Reconstruccion de la lluvia acumulada", "Tiempo (h)", "Lluvia (mm)")
 
 if __name__ == "__main__":
     main()
