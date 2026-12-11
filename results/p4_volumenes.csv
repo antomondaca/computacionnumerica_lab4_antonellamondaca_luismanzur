@@ -1,0 +1,8 @@
+concepto,valor,unidad
+Trapecio,2652.2549,Mm3
+Simpson 1/3,2666.1292,Mm3
+Simpson 3/8,2666.2148,Mm3
+Newton-Cotes n=4,2659.9633,Mm3
+sin temporal,278.0179,Mm3
+exceso,2388.1113,Mm3
+capacidad Colbún,154.6704,%

@@ -1,0 +1,26 @@
+regla,inicio_dias,fin_dias,volumen_Mm3
+Trapecio,0,1,195.0692
+Trapecio,1,2,385.5285
+Trapecio,2,3,461.9255
+Trapecio,3,4,377.6449
+Trapecio,4,5,256.8365
+Trapecio,5,6,189.8636
+Trapecio,6,7,157.2100
+Trapecio,7,8,134.6285
+Trapecio,8,9,120.4096
+Trapecio,9,10,116.8845
+Trapecio,10,11,125.7047
+Trapecio,11,12,130.5495
+Simpson 1/3,0,2,585.3531
+Simpson 1/3,2,4,859.8643
+Simpson 1/3,4,6,436.8730
+Simpson 1/3,6,8,290.0938
+Simpson 1/3,8,10,234.7724
+Simpson 1/3,10,12,259.1726
+Simpson 3/8,0,3,1071.0387
+Simpson 3/8,3,6,810.8861
+Simpson 3/8,6,9,410.1574
+Simpson 3/8,9,12,374.1325
+Newton-Cotes n=4,0,4,1439.6866
+Newton-Cotes n=4,4,8,725.8538
+Newton-Cotes n=4,8,12,494.4228
