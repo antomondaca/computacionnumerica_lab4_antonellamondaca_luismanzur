@@ -81,7 +81,7 @@ def mostrar_desarrollo(nodos, tabla, estimado, tabla_extendida, producto, error_
     datos = leer_lluvia()
     t = 48  # La hora del dato que se perdió
 
-    print("=== P1: recuperar P(48) con el polinomio de Newton ===")
+    print("=== P1: Recuperar P(48) con el polinomio de Newton ===")
 
     # Inciso 1
     print("\nInciso 1: Tabla de diferencias divididas (columnas: P, orden 1, 2, 3 y 4)")

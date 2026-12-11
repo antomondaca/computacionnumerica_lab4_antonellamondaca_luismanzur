@@ -98,7 +98,7 @@ def mostrar_desarrollo(cubico, cuadratico, tiempo_maximo_cubico, tiempo_maximo_c
     datos = leer_caudal()
     nodos = [0, 1, 2, 3]
 
-    print("=== P2: peak de la crecida (Vandermonde y Lagrange) ===")
+    print("=== P2: Peak de la crecida (Vandermonde y Lagrange) ===")
 
     # Inciso 1:
     print("\nInciso 1: Sistema de Vandermonde A * X = B, con P(t) = a3 t^3 + a2 t^2 + a1 t + a0")
