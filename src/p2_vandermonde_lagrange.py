@@ -167,7 +167,10 @@ def mostrar_desarrollo(cubico, cuadratico, tiempo_maximo_cubico, tiempo_maximo_c
     b2 = cuadratico[0]
     b1 = cuadratico[1]
     b0 = cuadratico[2]
-    print(f"  P(t) = {b2:.4f} t^2 + {b1:.4f} t + {b0:.4f}")
+    # ponemos el signo aparte para que no salga "+ -906.8600"
+    signo_b1 = "+" if b1 >= 0 else "-"
+    signo_b0 = "+" if b0 >= 0 else "-"
+    print(f"  P(t) = {b2:.4f} t^2 {signo_b1} {abs(b1):.4f} t {signo_b0} {abs(b0):.4f}")
     print(f"  P'(t) = 2 ({b2:.4f}) t + {b1:.4f} = 0  ->  t* = -b1 / (2 b2) = {-b1:.4f} / {2 * b2:.4f} = {tiempo_maximo_cuadratico:.4f} días")
     caudal_cuadratico = evaluar_polinomio(cuadratico, tiempo_maximo_cuadratico)
     print(f"  Q máximo = {caudal_cuadratico:.4f} m3/s; fecha y hora: {fecha_maximo(tiempo_maximo_cuadratico)}")
