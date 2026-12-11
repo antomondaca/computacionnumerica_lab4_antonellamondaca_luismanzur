@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 from math import sqrt
 from pathlib import Path
 import csv
+import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as grafico
@@ -92,8 +93,126 @@ def resolver():
     tiempo_maximo_cuadratico = -coeficiente_grado_uno/(2*coeficiente_grado_dos)
     return cubico, cuadratico, raices, tiempo_maximo_cubico, tiempo_maximo_cuadratico, evaluar_polinomio(cubico, 2.5), lagrange(nodos, valores, 2.5)
 
+def mostrar_desarrollo(cubico, cuadratico, tiempo_maximo_cubico, tiempo_maximo_cuadratico):
+    # Muestra el desarrollo de cada inciso para pasarlo al informe.
+    datos = leer_caudal()
+    nodos = [0, 1, 2, 3]
+
+    print("=== P2: peak de la crecida (Vandermonde y Lagrange) ===")
+
+    # Inciso 1:
+    print("\nInciso 1: Sistema de Vandermonde A * X = B, con P(t) = a3 t^3 + a2 t^2 + a1 t + a0")
+    print("  cada fila de A es [t^3, t^2, t, 1] y B es el caudal Q(t) en m3/s")
+    for tiempo in nodos:
+        fila = [tiempo**3, tiempo**2, tiempo, 1]
+        texto = "  "
+        for valor in fila:
+            texto = texto + f"{valor:>4}"
+        print(texto + f"  |  {datos[tiempo]:>10.4f}")
+    print("  Resolviendo con eliminación de Gauss (con pivoteo):")
+    print(f"  a3 = {cubico[0]:.4f}, a2 = {cubico[1]:.4f}, a1 = {cubico[2]:.4f}, a0 = {cubico[3]:.4f}")
+
+    # Inciso 2:
+    print("\nInciso 2: Forma de Lagrange, P(t) = suma de Qi * Li(t), evaluada en t = 2.5")
+    t = 2.5
+    suma_lagrange = 0.0
+    for indice in range(len(nodos)):
+        # Li(t) multiplica (t - xj)/(xi - xj) para todos los nodos j distintos de i
+        base = 1.0
+        for otro in range(len(nodos)):
+            if otro != indice:
+                base = base * (t - nodos[otro]) / (nodos[indice] - nodos[otro])
+        aporte = datos[nodos[indice]] * base
+        suma_lagrange = suma_lagrange + aporte
+        print(f"  L{indice}(2.5) = {base:.4f}; Q{indice} * L{indice} = {datos[nodos[indice]]:.4f} * {base:.4f} = {aporte:.4f}")
+    valor_vandermonde = evaluar_polinomio(cubico, t)
+    print(f"  Lagrange: P(2.5) = {suma_lagrange:.4f} m3/s")
+    print(f"  Vandermonde: P(2.5) = {valor_vandermonde:.4f} m3/s (diferencia {abs(suma_lagrange - valor_vandermonde):.6f})")
+
+    # Inciso 3:
+    print("\nInciso 3: Peak con el polinomio de grado 3")
+    a3 = cubico[0]
+    a2 = cubico[1]
+    a1 = cubico[2]
+    # P'(t) = 3 a3 t^2 + 2 a2 t + a1, o sea una ecuación de segundo grado A t^2 + B t + C = 0
+    coef_a = 3 * a3
+    coef_b = 2 * a2
+    coef_c = a1
+    print(f"  P'(t) = {coef_a:.4f} t^2 + {coef_b:.4f} t + {coef_c:.4f} = 0")
+    discriminante = coef_b**2 - 4 * coef_a * coef_c
+    print(f"  discriminante = B^2 - 4AC = {discriminante:.4f}")
+    raiz_elegida = None
+    for signo in (1, -1):
+        raiz = (-coef_b + signo * sqrt(discriminante)) / (2 * coef_a)
+        segunda_derivada = 6 * a3 * raiz + 2 * a2  # Si da negativo, es un máximo
+        dentro_del_evento = 0 <= raiz <= 3
+        if segunda_derivada < 0:
+            tipo = "máximo"
+        else:
+            tipo = "mínimo"
+        print(f"  raíz t = {raiz:.4f} días: P''(t) = {segunda_derivada:.4f} -> {tipo}; dentro de [0, 3]: {dentro_del_evento}")
+        if dentro_del_evento and segunda_derivada < 0:
+            raiz_elegida = raiz
+    if raiz_elegida is None:
+        print("  Ninguna raíz sirve: el máximo estaría en un extremo del intervalo.")
+    else:
+        print(f"  Raíz con sentido físico: t* = {raiz_elegida:.4f} días (la otra cae fuera del temporal o es un mínimo)")
+        assert abs(raiz_elegida - tiempo_maximo_cubico) < 1e-9
+    caudal_cubico = evaluar_polinomio(cubico, tiempo_maximo_cubico)
+    print(f"  Q máximo = P({tiempo_maximo_cubico:.4f}) = {caudal_cubico:.4f} m3/s")
+    print(f"  Fecha y hora: 22 jun 00:00 + {tiempo_maximo_cubico:.4f} días = {fecha_maximo(tiempo_maximo_cubico)}")
+
+    # Inciso 4:
+    print("\nInciso 4: Peak con el polinomio de grado 2 (nodos 1, 2, 3)")
+    b2 = cuadratico[0]
+    b1 = cuadratico[1]
+    b0 = cuadratico[2]
+    print(f"  P(t) = {b2:.4f} t^2 + {b1:.4f} t + {b0:.4f}")
+    print(f"  P'(t) = 2 ({b2:.4f}) t + {b1:.4f} = 0  ->  t* = -b1 / (2 b2) = {-b1:.4f} / {2 * b2:.4f} = {tiempo_maximo_cuadratico:.4f} días")
+    caudal_cuadratico = evaluar_polinomio(cuadratico, tiempo_maximo_cuadratico)
+    print(f"  Q máximo = {caudal_cuadratico:.4f} m3/s; fecha y hora: {fecha_maximo(tiempo_maximo_cuadratico)}")
+    diferencia_horas = (tiempo_maximo_cubico - tiempo_maximo_cuadratico) * 24
+    print(f"  Diferencia entre ambos peaks: {diferencia_horas:.4f} h y {caudal_cubico - caudal_cuadratico:.4f} m3/s")
+
+    # Si el peak queda entre los nodos es interpolación, si queda fuera es extrapolación
+    for nombre, tiempo, primer_nodo, ultimo_nodo in [("grado 3", tiempo_maximo_cubico, 0, 3), ("grado 2", tiempo_maximo_cuadratico, 1, 3)]:
+        if primer_nodo <= tiempo <= ultimo_nodo:
+            clase = "interpolación"
+        else:
+            clase = "extrapolación"
+        print(f"  Peak de {nombre}: t* = {tiempo:.4f} en [{primer_nodo}, {ultimo_nodo}] -> {clase}")
+
+
+def verificar_con_numpy(cubico, cuadratico, tiempo_maximo_cubico):
+    # Numpy solo sirve para revisar. Los resultados salen de nuestro Gauss, Lagrange y derivadas.
+    datos = leer_caudal()
+    nodos = [0, 1, 2, 3]
+    valores = []
+    for tiempo in nodos:
+        valores.append(datos[tiempo])
+
+    # 1.- El mismo sistema resuelto con Numpy
+    matriz = np.vander(nodos, 4)  # Columnas: t^3, t^2, t, 1
+    solucion = np.linalg.solve(matriz, valores)
+    for propio, de_numpy in zip(cubico, solucion):
+        assert abs(propio - de_numpy) < 1e-6, "coeficientes cúbicos distintos a NumPy"
+
+    # 2.- El polinomio de grado 2 con polyfit
+    ajuste = np.polyfit([1, 2, 3], [datos[1], datos[2], datos[3]], 2)
+    for propio, de_numpy in zip(cuadratico, ajuste):
+        assert abs(propio - de_numpy) < 1e-6, "coeficientes cuadráticos distintos a NumPy"
+
+    # 3.- Las raíces de P'(t) con np.roots, la nuestra tiene que ser una de ellas
+    raices_numpy = np.roots(np.polyder(cubico))
+    assert min(abs(raices_numpy - tiempo_maximo_cubico)) < 1e-6, "peak distinto a NumPy"
+    print("\nVerificación NumPy (solve, polyfit y roots): coeficientes y peak coinciden -> OK")
+
+
 def principal():
     cubico, cuadratico, raices, tiempo_maximo_cubico, tiempo_maximo_cuadratico, valor, valor_lagrange = resolver()
+    mostrar_desarrollo(cubico, cuadratico, tiempo_maximo_cubico, tiempo_maximo_cuadratico)
+    verificar_con_numpy(cubico, cuadratico, tiempo_maximo_cubico)
+    print("\n--- Resumen ---")
     print(f"Vandermonde(2.5) = {valor:.4f} m3/s; Lagrange = {valor_lagrange:.4f} m3/s")
     filas = []
     for grado, coeficientes, tiempo in [(3, cubico, tiempo_maximo_cubico), (2, cuadratico, tiempo_maximo_cuadratico)]:
