@@ -26,9 +26,9 @@ def guardar_tabla(nombre, encabezados, filas):
             escritor.writerow([f"{valor:.4f}" if isinstance(valor, float) else valor for valor in fila])
 
 
-def guardar_grafico(nombre, titulo, eje_horixzontal, eje_vertical):
+def guardar_grafico(nombre, titulo, eje_horizontal, eje_vertical):
     grafico.title(titulo)
-    grafico.xlabel(eje_horixzontal)
+    grafico.xlabel(eje_horizontal)
     grafico.ylabel(eje_vertical)
     grafico.grid(alpha=0.25)
     grafico.tight_layout()
